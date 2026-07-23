@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>我喜欢你</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'STKaiti', 'KaiTi', '楷体', 'SimSun', '宋体', serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* ============ 场景容器 ============ */
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* ============ 夕阳天空背景 ============ */
+        .sky {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                #1a0533 0%,
+                #3d1245 8%,
+                #6b1d52 16%,
+                #a8325a 24%,
+                #e8553d 35%,
+                #ff7b42 46%,
+                #ff9a5c 56%,
+                #ffb87a 66%,
+                #ffd19c 76%,
+                #ffe4b5 86%,
+                #2d1f0e 95%,
+                #1a1008 100%
+            );
+            animation: skyFadeIn 2.5s ease-out forwards;
+        }
+
+        @keyframes skyFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ============ 太阳光晕 ============ */
+        .sun {
+            position: absolute;
+            top: 20%;
+            right: 15%;
+            width: min(30vw, 120px);
+            height: min(30vw, 120px);
+            border-radius: 50%;
+            background: radial-gradient(circle, 
+                rgba(255,255,220,1) 0%, 
+                rgba(255,220,150,0.9) 15%, 
+                rgba(255,180,100,0.6) 30%, 
+                rgba(255,140,80,0.3) 50%, 
+                rgba(255,100,60,0.1) 70%, 
+                transparent 100%
+            );
+            box-shadow: 
+                0 0 80px rgba(255,200,100,0.5),
+                0 0 160px rgba(255,150,60,0.3),
+                0 0 250px rgba(255,100,50,0.15);
+            animation: sunGlow 3s ease-out forwards, sunPulse 4s ease-in-out 3s infinite;
+        }
+
+        @keyframes sunGlow {
+            from { 
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { box-shadow: 0 0 80px rgba(255,200,100,0.5), 0 0 160px rgba(255,150,60,0.3), 0 0 250px rgba(255,100,50,0.15); }
+            50% { box-shadow: 0 0 100px rgba(255,220,120,0.6), 0 0 200px rgba(255,170,70,0.4), 0 0 300px rgba(255,120,60,0.2); }
+        }
+
+        /* ============ 云彩 ============ */
+        .clouds {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .cloud {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,200,160,0.15);
+            filter: blur(20px);
+        }
+
+        .cloud:nth-child(1) {
+            width: 40vw;
+            height: 12vh;
+            top: 30%;
+            left: -10%;
+            animation: cloudDrift1 25s linear infinite;
+        }
+
+        .cloud:nth-child(2) {
+            width: 35vw;
+            height: 10vh;
+            top: 18%;
+            left: 50%;
+            animation: cloudDrift2 30s linear infinite;
+        }
+
+        .cloud:nth-child(3) {
+            width: 30vw;
+            height: 8vh;
+            top: 42%;
+            left: 30%;
+            animation: cloudDrift1 22s linear infinite;
+            animation-delay: -10s;
+        }
+
+        .cloud:nth-child(4) {
+            width: 25vw;
+            height: 9vh;
+            top: 25%;
+            left: 70%;
+            animation: cloudDrift2 28s linear infinite;
+            animation-delay: -15s;
+        }
+
+        @keyframes cloudDrift1 {
+            from { transform: translateX(-100%); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            to { transform: translateX(120vw); opacity: 0; }
+        }
+
+        @keyframes cloudDrift2 {
+            from { transform: translateX(120vw); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            to { transform: translateX(-100%); opacity: 0; }
+        }
+
+        /* ============ 地面剪影 ============ */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 22%;
+            background: linear-gradient(180deg,
+                rgba(20,10,5,0.6) 0%,
+                rgba(15,8,3,0.85) 30%,
+                rgba(10,5,2,0.95) 70%,
+                rgba(5,2,1,1) 100%
+            );
+            animation: groundRise 2s ease-out forwards;
+        }
+
+        @keyframes groundRise {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        /* 草地纹理 */
+        .grass {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 8%;
+            background: 
+                linear-gradient(175deg, rgba(30,50,20,0.4) 50%, transparent 50%) 0 0 / 8px 12px,
+                linear-gradient(185deg, rgba(25,45,18,0.4) 50%, transparent 50%) 4px 3px / 10px 12px,
+                linear-gradient(172deg, rgba(35,55,22,0.3) 50%, transparent 50%) 2px 5px / 7px 10px;
+            animation: grassFade 2.5s ease-out forwards;
+        }
+
+        @keyframes grassFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ============ 人物区域 ============ */
+        .characters {
+            position: absolute;
+            bottom: 10%;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: clamp(8px, 4vw, 30px);
+            padding: 0 5%;
+            z-index: 10;
+        }
+
+        .character-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .character-img {
+            width: clamp(100px, 28vw, 180px);
+            height: clamp(140px, 40vw, 260px);
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 
+                0 8px 32px rgba(0,0,0,0.4),
+                0 0 40px rgba(255,150,100,0.2);
+            border: 3px solid rgba(255,200,160,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .boy-img {
+            animation: slideInLeft 1.5s ease-out 1s forwards;
+            opacity: 0;
+        }
+
+        .girl-img {
+            animation: slideInRight 1.5s ease-out 1.5s forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideInLeft {
+            from { 
+                opacity: 0;
+                transform: translateX(-80px) scale(0.8);
+            }
+            to { 
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes slideInRight {
+            from { 
+                opacity: 0;
+                transform: translateX(80px) scale(0.8);
+            }
+            to { 
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        /* ============ 花束 ============ */
+        .bouquet {
+            position: absolute;
+            bottom: 20%;
+            left: 52%;
+            z-index: 11;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: bouquetAppear 1s ease-out 2s forwards;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes bouquetAppear {
+            from { 
+                opacity: 0;
+                transform: translateY(20px) scale(0.5);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .flower-stem {
+            width: 3px;
+            height: clamp(30px, 8vw, 50px);
+            background: linear-gradient(180deg, #4a7c3f, #2d5a27);
+            border-radius: 2px;
+            margin-bottom: -1px;
+        }
+
+        .flower-head {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: clamp(30px, 10vw, 60px);
+        }
+
+        .flower-petal {
+            width: clamp(8px, 2.5vw, 14px);
+            height: clamp(8px, 2.5vw, 14px);
+            border-radius: 50% 50% 50% 0;
+            animation: petalSway 2s ease-in-out infinite;
+        }
+
+        .flower-petal:nth-child(1) { background: #ff4757; animation-delay: 0s; }
+        .flower-petal:nth-child(2) { background: #ff6b81; animation-delay: 0.2s; }
+        .flower-petal:nth-child(3) { background: #ff4757; animation-delay: 0.4s; }
+        .flower-petal:nth-child(4) { background: #ff8fa3; animation-delay: 0.1s; }
+        .flower-petal:nth-child(5) { background: #ff4757; animation-delay: 0.3s; }
+
+        @keyframes petalSway {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        .leaves {
+            width: clamp(10px, 3vw, 20px);
+            height: clamp(6px, 2vw, 12px);
+            background: #3d7a2f;
+            border-radius: 0 50% 50% 0;
+            margin-top: -2px;
+            transform: rotate(-30deg);
+        }
+
+        /* ============ 告白文字 ============ */
+        .love-text-container {
+            position: absolute;
+            top: 8%;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(6px, 2vh, 16px);
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .love-line {
+            font-size: clamp(18px, 5vw, 36px);
+            color: #fff;
+            text-shadow: 
+                0 0 20px rgba(255,180,140,0.8),
+                0 0 40px rgba(255,150,100,0.5),
+                0 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: clamp(3px, 1vw, 8px);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: textReveal 1.2s ease-out forwards;
+        }
+
+        .love-line:nth-child(1) { 
+            animation-delay: 2.8s; 
+        }
+        .love-line:nth-child(2) { 
+            animation-delay: 3.6s;
+            font-size: clamp(22px, 6vw, 44px);
+            font-weight: bold;
+        }
+        .love-line:nth-child(3) { 
+            animation-delay: 4.4s; 
+        }
+
+        @keyframes textReveal {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+                filter: blur(10px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        /* ============ 花瓣飘落 ============ */
+        .petals-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            top: -20px;
+            font-size: clamp(14px, 3vw, 22px);
+            animation: petalFall linear forwards;
+            filter: blur(0.5px);
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+            5% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+
+        /* ============ 心形粒子 ============ */
+        .hearts-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 16;
+        }
+
+        .heart-particle {
+            position: absolute;
+            font-size: clamp(10px, 2vw, 18px);
+            animation: heartFloat 6s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes heartFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(0) translateX(0) scale(0.3) rotate(0deg);
+            }
+            10% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 0.4;
+                transform: translateY(-80px) translateX(20px) scale(1) rotate(10deg);
+            }
+            90% {
+                opacity: 0.1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-160px) translateX(-10px) scale(0.5) rotate(-5deg);
+            }
+        }
+
+        /* ============ 闪烁星光 ============ */
+        .stars-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: starTwinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* ============ 底部提示 ============ */
+        .hint {
+            position: absolute;
+            bottom: 3%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            letter-spacing: 2px;
+            z-index: 20;
+            animation: hintPulse 3s ease-in-out 5s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes hintPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
+        /* ============ 音乐按钮 ============ */
+        .music-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 30;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .music-btn:active {
+            transform: scale(0.9);
+            background: rgba(255,255,255,0.25);
+        }
+
+        .music-btn.playing {
+            animation: musicSpin 3s linear infinite;
+        }
+
+        @keyframes musicSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <!-- 天空背景 -->
+        <div class="sky"></div>
+
+        <!-- 太阳光晕 -->
+        <div class="sun"></div>
+
+        <!-- 云彩 -->
+        <div class="clouds">
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+        </div>
+
+        <!-- 星光 -->
+        <div class="stars-layer" id="starsLayer"></div>
+
+        <!-- 地面 -->
+        <div class="ground">
+            <div class="grass"></div>
+        </div>
+
+        <!-- 花瓣飘落层 -->
+        <div class="petals-layer" id="petalsLayer"></div>
+
+        <!-- 心形粒子层 -->
+        <div class="hearts-layer" id="heartsLayer"></div>
+
+        <!-- 告白文字 -->
+        <div class="love-text-container">
+            <div class="love-line">在这个夕阳下</div>
+            <div class="love-line">我喜欢你</div>
+            <div class="love-line">我们要永远永远在一起呀</div>
+        </div>
+
+        <!-- 人物区域 -->
+        <div class="characters">
+            <!-- 男生 -->
+            <div class="character-wrapper">
+                <img class="character-img boy-img" src="images/boy.jpg" alt="男生">
+            </div>
+
+            <!-- 女生 -->
+            <div class="character-wrapper">
+                <img class="character-img girl-img" src="images/girl.jpg" alt="女生">
+            </div>
+        </div>
+
+        <!-- 花束（在男生和女生之间） -->
+        <div class="bouquet">
+            <div class="flower-head">
+                <div class="flower-petal"></div>
+                <div class="flower-petal"></div>
+                <div class="flower-petal"></div>
+                <div class="flower-petal"></div>
+                <div class="flower-petal"></div>
+            </div>
+            <div class="leaves"></div>
+            <div class="flower-stem"></div>
+        </div>
+
+        <!-- 音乐按钮 -->
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="背景音乐">
+            ♪
+        </button>
+
+        <!-- 底部提示 -->
+        <div class="hint">✦ 长按屏幕保存这份浪漫 ✦</div>
+    </div>
+
+    <!-- 背景音乐（使用 Web Audio API 生成简单旋律） -->
+    <script>
+        // ============ 音乐播放 ============
+        let audioCtx = null;
+        let isPlaying = false;
+        let melodyInterval = null;
+        const musicBtn = document.getElementById('musicBtn');
+
+        // 简单的浪漫旋律音符
+        const notes = [
+            { freq: 523.25, dur: 0.4 },  // C5
+            { freq: 587.33, dur: 0.4 },  // D5
+            { freq: 659.25, dur: 0.4 },  // E5
+            { freq: 783.99, dur: 0.6 },  // G5
+            { freq: 659.25, dur: 0.3 },  // E5
+            { freq: 587.33, dur: 0.3 },  // D5
+            { freq: 523.25, dur: 0.8 },  // C5
+            { freq: 0, dur: 0.4 },       // 休止
+            { freq: 659.25, dur: 0.4 },  // E5
+            { freq: 783.99, dur: 0.5 },  // G5
+            { freq: 880.00, dur: 0.6 },  // A5
+            { freq: 783.99, dur: 0.3 },  // G5
+            { freq: 659.25, dur: 0.3 },  // E5
+            { freq: 587.33, dur: 0.9 },  // D5
+            { freq: 0, dur: 0.6 },       // 休止
+        ];
+
+        function playNote(freq, startTime, duration) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, startTime);
+            
+            gain.gain.setValueAtTime(0, startTime);
+            gain.gain.linearRampToValueAtTime(0.15, startTime + 0.05);
+            gain.gain.linearRampToValueAtTime(0.08, startTime + duration * 0.7);
+            gain.gain.linearRampToValueAtTime(0, startTime + duration);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        function playMelody() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            let time = audioCtx.currentTime + 0.1;
+            notes.forEach(note => {
+                if (note.freq > 0) {
+                    playNote(note.freq, time, note.dur);
+                }
+                time += note.dur;
+            });
+            
+            // 循环播放
+            melodyInterval = setTimeout(playMelody, time - audioCtx.currentTime + 500);
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                clearTimeout(melodyInterval);
+                musicBtn.classList.remove('playing');
+                isPlaying = false;
+            } else {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                // 在某些浏览器中需要用户交互后才能恢复 AudioContext
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                musicBtn.classList.add('playing');
+                isPlaying = true;
+                playMelody();
+            }
+        }
+
+        // ============ 花瓣生成 ============
+        const petalsLayer = document.getElementById('petalsLayer');
+        const petalEmojis = ['🌸', '🌺', '💮', '🏵️', '🌷', '✿', '❀', '🌼'];
+
+        function createPetal() {
+            const petal = document.createElement('span');
+            petal.className = 'petal';
+            petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.setProperty('--drift', (Math.random() - 0.5) * 120 + 'px');
+            petal.style.animationDuration = (Math.random() * 4 + 6) + 's';
+            petal.style.animationDelay = Math.random() * 2 + 's';
+            petal.style.fontSize = (Math.random() * 10 + 12) + 'px';
+            petalsLayer.appendChild(petal);
+
+            // 动画结束后移除元素
+            const duration = parseFloat(petal.style.animationDuration) + parseFloat(petal.style.animationDelay);
+            setTimeout(() => {
+                if (petal.parentNode) {
+                    petal.remove();
+                }
+            }, duration * 1000 + 500);
+        }
+
+        // 初始生成一批花瓣
+        for (let i = 0; i < 12; i++) {
+            setTimeout(createPetal, i * 300);
+        }
+
+        // 持续生成花瓣
+        setInterval(() => {
+            if (petalsLayer.children.length < 15) {
+                createPetal();
+            }
+        }, 800);
+
+        // ============ 心形粒子生成 ============ */
+        const heartsLayer = document.getElementById('heartsLayer');
+        const heartEmojis = ['💕', '💖', '💗', '💝', '✨', '💫'];
+
+        function createHeart() {
+            const heart = document.createElement('span');
+            heart.className = 'heart-particle';
+            heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+            heart.style.left = (10 + Math.random() * 80) + '%';
+            heart.style.top = (60 + Math.random() * 35) + '%';
+            heart.style.animationDelay = Math.random() * 6 + 's';
+            heart.style.animationDuration = (Math.random() * 4 + 5) + 's';
+            heartsLayer.appendChild(heart);
+
+            setTimeout(() => {
+                if (heart.parentNode) {
+                    heart.remove();
+                }
+            }, 12000);
+        }
+
+        for (let i = 0; i < 8; i++) {
+            setTimeout(createHeart, 4000 + i * 600);
+        }
+        setInterval(createHeart, 3000);
+
+        // ============ 星光生成 ============ */
+        const starsLayer = document.getElementById('starsLayer');
+
+        function createStar() {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = (Math.random() * 40) + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            star.style.opacity = (Math.random() * 0.3 + 0.1).toString();
+            starsLayer.appendChild(star);
+        }
+
+        for (let i = 0; i < 20; i++) {
+            createStar();
+        }
+
+        // ============ 页面加载完成 ============ */
+        console.log('💕 浪漫告白场景已就绪 💕');
+    </script>
+</body>
+</html>
